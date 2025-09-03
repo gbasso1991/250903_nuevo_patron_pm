@@ -109,6 +109,97 @@ x_vol_SI=4*np.pi*x_cgs*1e-3
 
 print(f"χ vol (SI) = {x_vol_SI:.3eS}")
 
+'''Procedimiento Paso a Paso
+1. Calcular la Pendiente Bruta (pendiente_bruta)
+Ajusta tus datos (señal emu vs campo Gauss) a una recta M_senal = pendiente_bruta * H_campo + offset.
+La unidad de pendiente_bruta es [emu / G].
+
+2. Convertir la Pendiente a una Base Volumétrica (pendiente_vol_cgs)
+Normaliza la señal por el volumen de tu muestra. Esto te da la magnetización en unidades CGS.
+pendiente_vol_cgs = pendiente_bruta [emu/G] / volumen [cm³]
+
+La unidad de pendiente_vol_cgs es [emu / (cm³ · G)].
+Nota: emu/cm³ es la unidad CGS de magnetización (M).
+
+3. Conversión de Unidades CGS a SI
+Este es el paso crucial. Necesitamos un factor de conversión que transforme [emu / (cm³ · G)] en [adimensional] en el SI.
+
+Las equivalencias necesarias son:
+
+1 emu = 10⁻³ A·m² (momento magnético)
+
+1 G (Gauss) = 10⁻⁴ T (Tesla) (inducción magnética)
+
+1 T = 1 N / (A·m) (definición de Tesla)
+
+La relación entre H (A/m) y B (T) en el vacío es: B = μ₀H, donde μ₀ = 4π × 10⁻7 N/A².
+
+Derivación del Factor de Conversión:
+Queremos convertir la pendiente dM/dH.
+
+dM (CGS: emu/cm³) a dM (SI: A/m):
+1 emu/cm³ = (10⁻³ A·m²) / (10⁻⁶ m³) = 10³ A/m
+*(Porque 1 cm³ = 10⁻⁶ m³)*
+
+dH (CGS: G) a dH (SI: A/m):
+Primero, convertimos Gauss a Tesla: 1 G = 10⁻⁴ T.
+Luego, usamos H = B / μ₀:
+dH [A/m] = (dH [T]) / μ₀ = (dH [G] × 10⁻⁴) / (4π × 10⁻7)
+dH [A/m] = dH [G] × 10⁻⁴ / (4π × 10⁻7) = dH [G] × (1000 / (4π))
+dH [A/m] = dH [G] × (1 / (4π × 10⁻³))
+
+Ahora, juntamos todo para la pendiente dM/dH:
+(dM/dH)_SI = (dM_cgs [emu/cm³/G] × 10³ A/m) / (dH_cgs [G] / (4π × 10⁻³) A/m/G)
+(dM/dH)_SI = dM_cgs/dH_cgs × 10³ × (4π × 10⁻³)
+(dM/dH)_SI = dM_cgs/dH_cgs × 4π
+
+¡Resultado sorprendente! El factor de conversión es 4π. La densidad y la masa no aparecen directamente porque ya usaste el volumen en el paso 2.
+
+4. Fórmula Final
+La susceptibilidad volumétrica adimensional en el SI (χ_vol) se calcula directamente como:
+
+χ_vol = 4π × pendiente_vol_cgs
+
+χ_vol = 4π × (pendiente_bruta [emu/G] / volumen [cm³])
+
+Resumen en una Celda de Código Python
+python
+import numpy as np
+from uncertainties import ufloat
+
+# --- TUS DATOS EXPERIMENTALES ---
+pendiente_bruta = ufloat(1.23e-3, 2e-5)  # Ejemplo: pendiente M vs H en [emu/G]
+volumen = ufloat(0.005, 0.0001)          # Ejemplo: volumen de la muestra en [cm³]
+
+# --- CÁLCULO ---
+# 1. Calcular la pendiente volumétrica en CGS
+pendiente_vol_cgs = pendiente_bruta / volumen  # Unidad: [emu/(cm³·G)]
+
+# 2. Convertir a susceptibilidad volumétrica en SI (adimensional)
+chi_vol_si = 4 * np.pi * pendiente_vol_cgs
+
+# --- IMPRESIÓN DE RESULTADOS ---
+print("--- Resultados ---")
+print(f"Pendiente bruta (emu/G) = {pendiente_bruta:.3eS}")
+print(f"Volumen (cm³) = {volumen:.3eS}")
+print(f"Pendiente vol. CGS (emu/(cm³·G)) = {pendiente_vol_cgs:.3eS}")
+print(f"χ_vol (SI, adimensional) = {chi_vol_si:.3eS}") # Usa 'S' para error entre paréntesis
+Ejemplo Numérico
+Pendiente Bruta: 1.00 × 10⁻³ emu/G
+
+Volumen de la muestra: 0.010 cm³
+
+pendiente_vol_cgs = (1.00e-3 emu/G) / (0.010 cm³) = 0.100 emu/(cm³·G)
+
+χ_vol_si = 4 * π * 0.100 ≈ 1.2566
+
+Resultado: La susceptibilidad volumétrica es aproximadamente 1.26 (adimensional). Este sería un valor típico para un material paramagnético fuerte o ferromagnético cerca de la saturación.
+
+Este método es muy robusto porque utiliza el volumen medido directamente, evitando tener que usar la densidad como cantidad intermedia.
+
+
+'''
+
 
 
 
