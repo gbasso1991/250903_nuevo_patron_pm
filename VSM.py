@@ -79,9 +79,9 @@ pendiente_CGS=ufloat(pendiente,np.sqrt(var_pendiente))# emu/G
 ordenada_CGS=ufloat(ordenada,np.sqrt(var_ordenada)) # emu
 
 x_aux=np.linspace(-19e3,19e3,1000)
-y_aux=lineal(x_aux,pendiente.n,ordenada.n)
+y_aux=lineal(x_aux,pendiente_CGS.n,ordenada_CGS.n)
 
-texto=f'm={pendiente<_CGS:.4eS} emu/G\nn={ordenada_CGS:.4eS} emu/g'
+texto=f'm={pendiente_CGS:.3eS} emu/G\nn={ordenada_CGS:.1eS} emu'
 
 fig1, ax = plt.subplots(figsize=(6,4), constrained_layout=True)
 ax.plot(H_pat, m_pat, 'o-', label='Patron')
@@ -90,7 +90,7 @@ ax.plot(x_aux, y_aux, '-', label='AL')
 for a in [ax]:
     a.legend(ncol=1)
     a.grid()
-    a.set_ylabel('m (emu/g)')
+    a.set_ylabel('m (emu)')
 ax.text(0.55, 0.25, texto, transform=ax.transAxes, 
         fontsize=10, va='center',ha='left', 
         bbox=dict(boxstyle="round", ec="0.5", alpha=0.8))
@@ -98,16 +98,17 @@ ax.text(0.55, 0.25, texto, transform=ax.transAxes,
 plt.xlabel('H (G)')
 plt.show()
 #%%
+
 pendiente_vol_CGS=pendiente_CGS/vol_Dy2O3 #emu/cm3/G
 
+print(f"pendiente vol CGS = {pendiente_vol_CGS:.3eS} emu/cm3/G")
+# Conversion a SI
 
-
-
-x_m=pendiente
-x_cgs= x_m*densidad_Dy2O3
-x_vol_SI=4*np.pi*x_cgs*1e-3
+x_vol_SI=4*np.pi*pendiente_vol_CGS # adimensional
 
 print(f"χ vol (SI) = {x_vol_SI:.3eS}")
+#%%
+
 
 '''Procedimiento Paso a Paso
 1. Calcular la Pendiente Bruta (pendiente_bruta)
@@ -177,26 +178,6 @@ pendiente_vol_cgs = pendiente_bruta / volumen  # Unidad: [emu/(cm³·G)]
 
 # 2. Convertir a susceptibilidad volumétrica en SI (adimensional)
 chi_vol_si = 4 * np.pi * pendiente_vol_cgs
-
-# --- IMPRESIÓN DE RESULTADOS ---
-print("--- Resultados ---")
-print(f"Pendiente bruta (emu/G) = {pendiente_bruta:.3eS}")
-print(f"Volumen (cm³) = {volumen:.3eS}")
-print(f"Pendiente vol. CGS (emu/(cm³·G)) = {pendiente_vol_cgs:.3eS}")
-print(f"χ_vol (SI, adimensional) = {chi_vol_si:.3eS}") # Usa 'S' para error entre paréntesis
-Ejemplo Numérico
-Pendiente Bruta: 1.00 × 10⁻³ emu/G
-
-Volumen de la muestra: 0.010 cm³
-
-pendiente_vol_cgs = (1.00e-3 emu/G) / (0.010 cm³) = 0.100 emu/(cm³·G)
-
-χ_vol_si = 4 * π * 0.100 ≈ 1.2566
-
-Resultado: La susceptibilidad volumétrica es aproximadamente 1.26 (adimensional). Este sería un valor típico para un material paramagnético fuerte o ferromagnético cerca de la saturación.
-
-Este método es muy robusto porque utiliza el volumen medido directamente, evitando tener que usar la densidad como cantidad intermedia.
-
 
 '''
 
